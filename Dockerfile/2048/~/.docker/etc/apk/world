@@ -1,0 +1,9 @@
+alpine-baselayout
+alpine-keys
+apk-tools
+bash
+busybox
+curl
+libc-utils
+nginx
+sudo

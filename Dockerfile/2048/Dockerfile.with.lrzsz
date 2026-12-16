@@ -1,6 +1,9 @@
+#FROM --platform=$TARGETPLATFORM  alpine:3.20 as base
+#LABEL MAINTAINER Wan Jie <webmaster@wanjie.info>
 FROM alpine:3.20 AS base
+#FROM alpine:edge AS base
 LABEL maintainer="Wan Jie <webmaster@wanjie.info>" \
-      version="1.0.0" \
+      version="1.0.1" \
       description="Alpine Linux BaseImage，for 2048, include curl, lrzsz, kubectl, nginx, stress-ng, ssh, rsync"
 
 #RUN apk add  gcc    g++  make curl musl-dev
@@ -25,7 +28,7 @@ RUN curl -L https://github.com/cnrock/t/raw/refs/heads/master/Dockerfile/2048/lr
     && ln -s /usr/local/bin/lrz /usr/local/bin/rz \
     && ln -s /usr/local/bin/lsz /usr/local/bin/sz \
     && rm -rf lrzsz-0.12.21rc lrzsz-0.12.21rc.tar.gz
-
+	
 
 #FROM --platform=$TARGETPLATFORM  alpine:latest
 FROM alpine:latest
@@ -51,7 +54,7 @@ ENV TIMEZONE="Asia/Shanghai" \
                 rsync \
                 bind-tools"
 
-
+					
 RUN apk add --no-cache --repository http://dl-cdn.alpinelinux.org/alpine/edge/community stress-ng
 RUN apk update && \
     apk add --no-cache ${BUILD_DEPS}                        && \

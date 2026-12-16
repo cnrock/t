@@ -1,0 +1,2 @@
+export ORACLE_HOME=/instanclient11
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$ORACLE_HOME

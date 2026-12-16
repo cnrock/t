@@ -1,23 +1,11 @@
+ARG ALPINE=latest
+
 FROM alpine:$ALPINE
 LABEL MAINTAINER="webmaster@wanjie.info"
+RUN apk update && apk upgrade && \
+  apk add ca-certificates ssmtp curl bash nano ca-certificates busybox-extras 
 
-ENV TIMEZONE="Asia/Shanghai"     \
-    BUILD_DEPS="tzdata.          \
-                curl             \
-                sudo             \
-		ca-certificates  \
-		ssmtp            \
-		nano            \
-                bash"
-
-RUN apk update                                              && \
-    apk upgrade                                             && \
-    apk add --no-cache ${BUILD_DEPS}                        && \
-    cp -rfv  /usr/share/zoneinfo/${TIMEZONE} /etc/localtime && \
-    echo ${TIMEZONE} > /etc/timezone                        && \
-    apk del tzdata                                          && \
-    rm -rf /var/cache/apk/*
-	
+RUN rm -rf /var/cache/apk/*
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod 744 /usr/local/bin/docker-entrypoint.sh

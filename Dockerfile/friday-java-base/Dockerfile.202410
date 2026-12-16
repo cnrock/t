@@ -1,0 +1,50 @@
+# 基础阶段，用于构建
+FROM --platform=$BUILDPLATFORM amazoncorretto:8u362-al2023-jre as base
+
+ARG BUILDPLATFORM
+ARG TARGETPLATFORM
+ARG DUMB_INIT_VERSION=1.2.5
+
+# 设置时区
+ARG TZ=Asia/Shanghai
+ENV TZ ${TZ}
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# 安装依赖
+RUN yum install -y libnsl tar unzip fontconfig freetype* glibc-locale-source glibc-langpack-en gcc g++ make
+
+# 下载并安装 lrzsz
+RUN curl -L https://ohse.de/uwe/testing/lrzsz-0.12.21rc.tar.gz -o lrzsz-0.12.21rc.tar.gz \
+    && tar -xf lrzsz-0.12.21rc.tar.gz \
+    && cd lrzsz-0.12.21rc/ \
+    && ./configure \
+    && make ; make install \
+    && ln -s /usr/local/bin/lrz /usr/local/bin/rz \
+    && ln -s /usr/local/bin/lsz /usr/local/bin/sz \
+    && rm -rf lrzsz-0.12.21rc lrzsz-0.12.21rc.tar.gz
+
+# 下载并安装字体
+RUN curl -L https://cdn.amazonlinux.com/2/core/2.0/x86_64/6b0225ccc542f3834c95733dcf321ab9f1e77e6ca6817469771a8af7c49efe6c/../../../../../blobstore/c196f67c9052022cd29b9924a8f40602c34fd1b8247a1d149b477e1eb5c8b391/wqy-zenhei-fonts-0.9.46-11.amzn2.noarch.rpm -o wqy.rpm \
+    && rpm -ivh wqy.rpm \
+    && yum clean all
+
+# 配置语言环境
+RUN sed -i 's/en_US.UTF-8/zh_CN.GB18030/g' /etc/sysconfig/i18n \
+    && fc-cache -fv \
+    && source /etc/sysconfig/i18n
+
+# 设置环境变量
+ENV LANG="zh_CN.GB18030"
+
+# 最终镜像阶段
+FROM --platform=$TARGETPLATFORM amazoncorretto:8u362-al2023-jre
+
+# 根据目标平台下载对应的 dumb-init
+COPY --from=base /usr/local/bin/dumb-init /usr/local/bin/dumb-init
+RUN chmod +x /usr/local/bin/dumb-init
+
+# 设置工作目录
+WORKDIR /app
+
+# 设置启动命令
+ENTRYPOINT ["/usr/local/bin/dumb-init", "--"]

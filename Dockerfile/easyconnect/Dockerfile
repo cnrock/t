@@ -9,9 +9,8 @@ ENV TIMEZONE="Asia/Shanghai"              \
                 locales \
                 ttf-wqy-microhei"
 
-RUN apt-get update                                          && \
-    apt-get upgrade                                         && \
-    apt-get install ${BUILD_DEPS}                           && \
+RUN apt-get update                                        
+RUN apt-get install ${BUILD_DEPS}                           && \
     echo ${TIMEZONE} > /etc/timezone                        && \
     dpkg-reconfigure -f noninteractive tzdata               && \
     apt-get remove tzdata                                  && \
@@ -23,4 +22,6 @@ RUN apt-get update                                          && \
     apt-get clean                                          && \
     ENV LANG zh_CN.UTF-8                                    && \
     ENV LANGUAGE zh_CN.UTF-8                                && \
-    ENV LC_ALL zh_CN.UTF-8
+    ENV LC_ALL zh_CN.UTF-8                                 
+Copy Dockerfile /tmp/
+

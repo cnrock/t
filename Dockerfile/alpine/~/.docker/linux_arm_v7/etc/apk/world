@@ -1,0 +1,12 @@
+acl
+alpine-baselayout
+alpine-keys
+apk-tools
+bash
+busybox
+curl
+dnscache
+libc-utils
+openssh-client
+sshpass
+sudo

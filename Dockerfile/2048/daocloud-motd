@@ -1,0 +1,123 @@
+#!/bin/bash
+
+printf "+--------------------------------------------------daocloud--------------------------------------------------------+
+"
+printf "目录说明:
+"
+printf "╔═════════════════╦════════╦════╦═════════════════════════════════════════════════════════════════════════╗
+"
+printf "║目录             ║名称    ║速度║说明                                                                     ║
+"
+printf "╠═════════════════╬════════╬════╬═════════════════════════════════════════════════════════════════════════╣
+"
+printf "║/                ║系 统 盘║一般║实例关机数据不会丢失，可存放代码等。会随保存镜像一起保存。               ║
+"
+printf "║/root/daocloud-tmp ║数 据 盘║ 快 ║实例关机数据不会丢失，可存放读写IO要求高的数据。但不会随保存镜像一起保存 ║
+"
+if test -d /root/daocloud-nas ; then
+  printf "║/root/daocloud-nas ║网    盘║ 慢 ║可以实现多实例间的文件同步共享，不受实例开关机和保存镜像的影响。         ║
+"
+fi
+if test -d /root/daocloud-fs ; then
+  printf "║/root/daocloud-fs  ║文件存储║一般║可以实现多实例间的文件同步共享，不受实例开关机和保存镜像的影响。         ║
+"
+fi
+printf "╚═════════════════╩════════╩════╩═════════════════════════════════════════════════════════════════════════╝
+"
+
+if test -f "/sys/fs/cgroup/cpu/cpu.cfs_quota_us"; then
+  cfs_quota_us=$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us)
+  cfs_period_us=$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us)
+  if [ $cfs_quota_us -ge $cfs_period_us ];then
+      cores=$((cfs_quota_us / cfs_period_us))
+  else
+      cores=0.$((cfs_quota_us * 10 / cfs_period_us))
+  fi
+  printf "CPU ：%s 核心
+" ${cores}
+
+  limit_in_bytes=$(cat /sys/fs/cgroup/memory/memory.limit_in_bytes)
+  memory="$((limit_in_bytes / 1024 / 1024 / 1024)) GB"
+  printf "内存：%s
+" "${memory}"
+else
+  cores=$(cat /sys/fs/cgroup/cpu.max | awk '{print $1/$2}')
+  printf "CPU ：%s 核心
+" ${cores}
+
+  limit_in_bytes=$(cat /sys/fs/cgroup/memory.max)
+  memory="$((limit_in_bytes / 1024 / 1024 / 1024)) GB"
+  printf "内存：%s
+" "${memory}"
+fi
+
+if type nvidia-smi >/dev/null 2>&1; then
+  gpu=$(nvidia-smi -i 0 --query-gpu=name,count --format=csv,noheader)
+  printf "GPU ：%s
+" "${gpu}"
+fi
+
+df_stats=`df -ah`
+printf "存储：
+"
+disk=$(echo "$df_stats" | grep "/$" | awk '{print $5" "$3"/"$2}')
+printf "  系 统 盘/               ：%s
+" "${disk}"
+
+if test -d /root/daocloud-tmp ; then
+  disk=$(echo "$df_stats" | grep "daocloud-tmp" | awk '{print $5" "$3"/"$2}')
+  if test -z "$disk" ; then
+    disk="未挂载"
+  fi
+  printf "  数 据 盘/root/daocloud-tmp：%s
+" "${disk}"
+fi
+
+if test -d /root/daocloud-nas ; then
+  disk=$(echo "$df_stats" | grep "daocloud-nas" | awk '{print $5" "$3"/"$2}')
+  if test -z "$disk" ; then
+    disk="未挂载"
+  fi
+  printf "  网    盘/root/daocloud-nas：%s
+" "${disk}"
+fi
+
+if test -d /root/daocloud-fs ; then
+  disk=$(echo "$df_stats" | grep "daocloud-fs" | awk '{print $5" "$3"/"$2}' | tail -n 1)
+  if test -z "$disk" ; then
+    disk="未挂载"
+  fi
+  printf "  文件存储/root/daocloud-fs ：%s
+" "${disk}"
+fi
+printf "+----------------------------------------------------------------------------------------------------------------+
+"
+printf "*注意: 
+"
+printf "1.系统盘较小请将大的数据存放于数据盘或网盘中，重置系统时数据盘和网盘中的数据不受影响
+"
+printf "2.清理系统盘请参考：https://chat.deepseek.com/
+"
+
+
+result=$(echo $gpu | grep "A4000")
+bashrc=`cat /etc/profile`
+if [[ "$result" != "" ]]; then
+    if [[ "$bashrc" =~ "NCCL_P2P_LEVEL" ]]; then
+        :
+    else
+        echo "export NCCL_P2P_LEVEL=NVL" >> /etc/profile
+        source /etc/profile
+    fi
+fi
+result=$(echo $gpu | grep "A5000")
+if [[ "$result" != "" ]]; then
+    if [[ "$bashrc" =~ "NCCL_P2P_LEVEL" ]]; then
+        :
+    else
+        echo "export NCCL_P2P_LEVEL=NVL" >> /etc/profile
+        source /etc/profile
+    fi
+fi
+
+alias sudo=""

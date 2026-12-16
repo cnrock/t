@@ -1,0 +1,35 @@
+FROM ubuntu:latest
+LABEL maintainer="Wan Jie <webmaster@wanjie.info>"
+ENV DEBIAN_FRONTEND=noninteractive
+
+FROM ubuntu:latest
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 1. 基础工具与语言环境
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        curl wget openssh-server net-tools pciutils iproute2 \
+        vim openssl speedtest-cli iputils-ping ncat dnsutils \
+        gnupg2 locales fonts-wqy-microhei fonts-wqy-zenhei \
+        fonts-noto-cjk fontconfig && \
+    locale-gen zh_CN.UTF-8 && \
+    update-locale LANG=zh_CN.UTF-8 && \
+    fc-cache -fv && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ENV LANG=zh_CN.UTF-8
+ENV LC_ALL=zh_CN.UTF-8
+
+# 2. 添加 DOCA 3.6.0 源
+RUN wget --no-check-certificate -q -O /tmp/doca-host.deb \
+        https://www.mellanox.com/downloads/DOCA/DOCA_v3.6.0/host/doca-host_3.6.0-070000-26.10-ubuntu2604_amd64.deb && \
+    dpkg -i /tmp/doca-host.deb && \
+    rm /tmp/doca-host.deb && \
+    apt-get update
+
+# 3. 安装 doca-roce（已包含 rdma-core、mlnx-tools、perftest 等）
+RUN apt-get install -y --no-install-recommends doca-roce infiniband-diags && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+CMD ["sleep", "infinity"]
+

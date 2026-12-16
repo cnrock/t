@@ -101,10 +101,6 @@ app:
               for more details.
             - Make sure the kernel of your Linux distribution is up-to-date.
   changelog:
-      - version: 23.12.14
-      date: 2023-12-14
-      changes:
-        - 'Updated Firefox to version 119.0-r0.'
     - version: 23.05.2
       date: 2023-05-27
       changes:

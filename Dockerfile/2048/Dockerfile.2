@@ -1,0 +1,45 @@
+FROM --platform=$TARGETPLATFORM  alpine:edge 
+
+RUN echo "https://dl-cdn.alpinelinux.org/alpine/edge/testing" >>  /etc/apk/repositories
+ENV TIMEZONE="Asia/Shanghai" \
+    BUILD_DEPS="tzdata \
+                sudo \
+                nano \
+                bash \
+                iputils \
+                stress-ng \
+                openssl \
+                grpcurl \
+                nfs-utils \
+                rsync \
+                nginx \
+                pciutils \
+                fio \
+                jq \
+                lsblk \
+                bc \
+                kubectl \
+                curl \
+                iperf3 \
+                wget \
+                openssh \
+                bind-tools"
+
+					
+RUN apk add --no-cache --repository http://dl-cdn.alpinelinux.org/alpine/edge/community stress-ng
+RUN apk update && \
+    apk add --no-cache ${BUILD_DEPS}                        && \
+    cp -rfv  /usr/share/zoneinfo/${TIMEZONE} /etc/localtime && \
+    echo ${TIMEZONE} > /etc/timezone                        && \
+    apk del tzdata                                          && \
+    apk add --no-cache curl ca-certificates && \
+    touch /etc/ca-certificates.conf && \
+    rm -rf /var/cache/apk/*  && \
+    echo "source /etc/daocloud-motd" >> /root/.bashrc  
+COPY 2048 /usr/share/nginx/html
+COPY 2048/default.conf /etc/nginx/http.d/default.conf
+COPY Dockerfile /usr/share/nginx/html
+COPY daocloud-motd /etc/daocloud-motd
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

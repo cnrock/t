@@ -1,0 +1,24 @@
+# --------- 1. 选择基础镜像 ---------
+#FROM --platform=$TARGETPLATFORM  macrosan/kylin:v10-sp3
+FROM  macrosan/kylin:v10-sp3-2403
+LABEL maintainer="Wan Jie <webmaster@wanjie.info>"
+
+# --------- 2. 安装 OpenJDK 17 -------
+RUN curl -L -o /tmp/jdk.tgz \
+      https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.17%2B10/OpenJDK17U-jdk_x64_linux_hotspot_17.0.17_10.tar.gz  \
+ && mkdir -p /usr/local/jdk17 \
+ && tar -xzf /tmp/jdk.tgz -C /usr/local/jdk17 --strip-components=1 \
+ && rm -f /tmp/jdk.tgz \
+ && ln -sf /usr/local/jdk17/bin/java /usr/bin/java \
+ && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+
+# 可选：设置环境变量
+ENV JAVA_HOME=/usr/local/jdk17
+ENV PATH=$JAVA_HOME/bin:$PATH
+ENV LANG=C.UTF-8
+
+
+
+# --------- 3. 验证 / 运行示例 --------
+CMD ["java -version"]
+CMD ["jshell"]

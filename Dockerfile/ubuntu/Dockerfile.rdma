@@ -1,0 +1,61 @@
+FROM ubuntu:24.04
+#FROM ubuntu:latest
+LABEL maintainer="Wan Jie <webmaster@wanjie.info>"
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 1. 安装基础工具和 RDMA 相关包 (保留你原有的)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        curl \
+        wget \
+        openssh-server \
+        net-tools \
+        pciutils \
+        rdma-core \
+        ibverbs-utils \
+        infiniband-diags \
+        iproute2 \
+        perftest \
+        vim \
+        openssl \
+        speedtest-cli \
+        iputils-ping \
+        ncat \
+        dnsutils \
+        gnupg2 \
+        locales \
+        fonts-wqy-microhei \
+        fonts-wqy-zenhei \
+        fonts-noto-cjk \
+        fontconfig && \
+       # 生成中文 locale
+      locale-gen zh_CN.UTF-8 && \
+      update-locale LANG=zh_CN.UTF-8 && \
+      # 刷新字体缓存
+     fc-cache -fv && \
+      apt-get clean && \
+      rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# 设置环境变量
+ENV LANG=zh_CN.UTF-8
+ENV LC_ALL=zh_CN.UTF-8
+
+# 2. 添加 NVIDIA DOCA 软件源
+# 参考 NVIDIA 官方文档添加源
+# 2. 添加 NVIDIA DOCA 软件源
+RUN wget --no-check-certificate -q -O /tmp/doca-host.deb https://www.mellanox.com/downloads/DOCA/DOCA_v3.2.2/host/doca-host_3.2.2-035000-25.10-ubuntu2404_amd64.deb && \
+    dpkg -i /tmp/doca-host.deb && \
+    rm /tmp/doca-host.deb && \
+    apt-get update
+
+# 3. 安装包含 mlnx_perf 的包
+# 方案 A: 安装完整的 doca-host (可能较大)
+#RUN apt-get install -y doca-host
+
+# 方案 B: 仅安装 mlnx-tools (更轻量)
+RUN apt-get install -y mlnx-tools
+
+# 清理
+RUN apt-get clean && \
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+

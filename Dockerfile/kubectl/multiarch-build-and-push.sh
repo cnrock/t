@@ -2,11 +2,11 @@
 set -e
 
 : ${REPO:=cnrock/kubectl}
-: ${KUBERNETES_RELEASE:=v1.25.1}
+: ${KUBERNETES_RELEASE:=v1.35.0}
 
 docker_image_build_and_push()
 {
-  docker buildx build -o type=registry \
+  docker buildx build -o type=registry --push \
     --build-arg ARCH=${1?required} \
     --build-arg KUBERNETES_RELEASE=${2?required} \
     --platform linux/${1} \
@@ -17,7 +17,7 @@ docker_image_build_and_push()
 
 docker_manifest_create_and_push()
 {
-  images=$(docker image ls $1* --format '{{.Repository}}:{{.Tag}}')
+  images=$(docker image ls $1-* --format '{{.Repository}}:{{.Tag}}')
   docker manifest create --amend ${1?required} $images
   for img in $images; do
     docker manifest annotate $1 $1-${img##*-} --os linux --arch ${img##*-}
